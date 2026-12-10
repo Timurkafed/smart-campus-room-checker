@@ -1,16 +1,15 @@
-# Smart Campus — Room Availability Checker (Assignment #04)
+# KBTU Smart Campus — Room Availability Checker (Assignment #04)
 
 Software Engineering · Assignment #04 · Fedorov Timur · Practice group Tue 09–12
 
-A small web app. A student enters how many people will come and which equipment they need,
+A small web page. A student says how many people will come and which equipment they need,
 picks a room from the matching list and checks if a time is free.
-All rooms and bookings are fictional. The "current time" is fixed at **2 Nov 2026, 10:00** so results are repeatable.
+All rooms and bookings are fictional. "Now" is fixed at **Mon, 2 Nov 2026, 10:00**, so results are always the same.
 No login, no database, no live API.
 
-## Requirements
+## What you need
 
-- Node.js 18 or newer (tested with Node 22.23.5) and npm
-- Python 3 (only to serve the page locally) — or any static file server
+- Node.js 18 or newer (tested with Node 22.23.5 / Vitest 3.2.7, and on Windows with Vitest 5.1.2)
 
 ## Setup
 
@@ -20,47 +19,52 @@ npm install
 
 ## Run the app
 
-ES modules do not load from `file://`, so serve the folder:
+ES modules do not open from `file://`, so start a small local server:
 
 ```bash
-npm start            # = python3 -m http.server 8080
-# open http://localhost:8080
+npx http-server -p 8080        # any OS (or: npm start, which runs python3 -m http.server 8080)
+# then open http://localhost:8080
 ```
 
 ## Run the tests
 
 ```bash
-npm test             # = vitest run  (24 tests)
-npx vitest run --reporter=verbose   # one line per test
+npm test                              # 35 tests
+npx vitest run --reporter=verbose     # one line per test
 ```
 
 ## Project structure
 
 ```
-index.html                 page markup + styles
-src/data/rooms.js          fictional room catalog (5 rooms) and fixed clock — data only, deep-frozen
-src/core/availability.js   time validation + overlap rules (AC1–AC5) — pure functions, return reason codes
-src/core/filters.js        capacity + equipment filtering (F1–F2) — pure function
-src/ui/messages.js         reason code -> user text (only place with UI wording)
-src/ui/app.js              DOM: reads inputs, calls rules, renders list / empty state / result
-tests/                     availability (AC), filters (F), ui (jsdom integration)
+index.html                 page markup
+src/ui/styles.css          KBTU "liquid glass" design
+src/ui/main.js             browser entry point: calls init()
+src/ui/app.js              DOM: inputs, room cards, empty state, result, refresh on room/time change
+src/ui/messages.js         reason code -> user text (the only place with UI wording)
+src/ui/format.js           time / date display helpers
+src/core/availability.js   AC1–AC5 rules: strict date parsing, time checks, overlap, blocked room (pure)
+src/core/filters.js        F1–F2: capacity and equipment filter (pure)
+src/data/rooms.js          5 fictional rooms (deep-frozen), fixed clock NOW, equipment list
+tests/                     availability (18), filters (7), ui (10) — Vitest + jsdom
 evidence/                  real test output, mutation check, screenshots
-REPORT.md                  analysis, refactoring, testing, quality comparison, reflection, AI appendix
+docs/diagrams/             before/after module diagrams (Mermaid source + PNG)
+docs/ai/                   4 AI exchanges: exact prompts and full answers
+REPORT.md                  the report (also as PDF)
 ```
 
 ## Versions in Git
 
-| Version | Reference |
+| Version | How to see it |
 |---|---|
-| Initial (baseline, one room) | tag `baseline` — `git checkout baseline` |
-| Final | tag `a04-final` |
+| Initial (one room) | `git checkout baseline` |
+| Final | `git checkout a04-final` |
 
-## Acceptance criteria kept from the original
+`git log --oneline` shows every step in between.
 
-AC1 valid time (start < end, not in the past) · AC2 max 120 minutes · AC3 blocked room is unavailable ·
-AC4 overlaps rejected, touching endpoints allowed · AC5 booking data never changes · AC6 clear feedback on desktop and mobile.
+## Rules
 
-## New rules
+Kept from before: AC1 start < end, start strictly after now · AC2 max 120 minutes · AC3 blocked room unavailable ·
+AC4 overlap rejected, touching endpoints allowed · AC5 booking data never changes · AC6 clear feedback on desktop and mobile.
 
-F1 capacity ≥ attendees · F2 room has ALL selected equipment · F3 blocked room never available ·
-F4 clear empty state · F5 changing the room refreshes the result.
+New: F1 capacity ≥ attendees · F2 room has ALL chosen equipment · F3 blocked room never available ·
+F4 clear message when no room matches · F5 changing the room refreshes the result.

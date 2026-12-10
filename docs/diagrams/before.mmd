@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph APP["app.js (83 lines) — one module does everything"]
+    D["room object<br/>(1 room, module-level global)"]
+    R["checkAvailability()<br/>time + duration + blocked + overlap<br/>returns English text"]
+    U["init() / submit handler<br/>reads DOM, re-checks 120 min,<br/>renders result in 4 places"]
+  end
+  H["index.html"] --> U
+  U --> R
+  R -->|"reads global room.name"| D
+  U -->|"reads room directly"| D

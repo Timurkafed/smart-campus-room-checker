@@ -1,0 +1,1 @@
+Input: Computer Lab 2, 16:00-17:00 -> {"available":true,"reason":"Room 301 is available."}

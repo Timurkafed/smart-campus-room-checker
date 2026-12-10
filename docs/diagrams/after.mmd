@@ -1,0 +1,21 @@
+flowchart TB
+  H["index.html"] --> APP
+  subgraph UI["UI layer — src/ui"]
+    APP["app.js<br/>read inputs · render list, empty state, result<br/>showResult() = one render path"]
+    MSG["messages.js<br/>reason code → text"]
+  end
+  subgraph CORE["Rules — src/core (pure, no DOM)"]
+    AV["availability.js<br/>validateTime · overlaps · checkAvailability<br/>MAX_MINUTES = 120"]
+    FI["filters.js<br/>validateFilter · filterRooms"]
+  end
+  subgraph DATA["Data — src/data"]
+    RO["rooms.js<br/>5 rooms (deep-frozen) · NOW · EQUIPMENT"]
+  end
+  APP --> FI
+  APP --> AV
+  APP --> MSG
+  MSG --> AV
+  APP --> RO
+  T["tests/ (Vitest + jsdom)"] -.-> AV
+  T -.-> FI
+  T -.-> APP

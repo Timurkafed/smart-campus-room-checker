@@ -18,6 +18,10 @@ describe('AC1 — valid time', () => {
   it('T03 rejects empty / malformed input', () => {
     expect(checkAvailability(room('R301'), D, D + '12:00', NOW).reasonCode).toBe('INVALID_INPUT');
   });
+  it('T22 a request that starts exactly now is rejected (start must be strictly after now)', () => {
+    expect(check('MR1', '10:00', '10:30').reasonCode).toBe('IN_PAST'); // NOW = 10:00
+    expect(check('MR1', '10:01', '10:30').available).toBe(true);
+  });
 });
 
 describe('AC2 — 120-minute maximum (boundary)', () => {
@@ -46,6 +50,14 @@ describe('AC4 — overlap rules (boundary)', () => {
     expect(check('R301', '11:59', '13:00')).toEqual({
       available: false, reasonCode: 'OVERLAP', conflict: { start: D + '11:00', end: D + '12:00' },
     });
+  });
+  it('T23 touching BEFORE a booking is allowed (10:30–11:00 before 11:00–12:00)', () => {
+    expect(check('R301', '10:30', '11:00').available).toBe(true);
+  });
+  it('T24 containing, inside and identical intervals are all overlaps', () => {
+    expect(check('R301', '10:30', '12:30').reasonCode).toBe('OVERLAP'); // contains 11:00–12:00
+    expect(check('R301', '11:15', '11:45').reasonCode).toBe('OVERLAP'); // inside
+    expect(check('R301', '11:00', '12:00').reasonCode).toBe('OVERLAP'); // identical
   });
 });
 

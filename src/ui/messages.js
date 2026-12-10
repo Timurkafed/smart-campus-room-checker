@@ -9,7 +9,7 @@ export function messageFor(result, room) {
     case 'OVERLAP': return `Unavailable — overlaps an existing booking ${hhmm(result.conflict.start)}–${hhmm(result.conflict.end)}.`;
     case 'ROOM_BLOCKED': return `Unavailable — ${room.name} is blocked and cannot be booked.`;
     case 'END_BEFORE_START': return 'End time must be after start time.';
-    case 'IN_PAST': return 'You cannot book a time in the past.';
+    case 'IN_PAST': return 'Start time must be later than the current time.';
     case 'TOO_LONG': return `Maximum booking length is ${MAX_MINUTES} minutes.`;
     case 'INVALID_INPUT': return 'Please fill in a valid date, start and end time.';
     case 'INVALID_ATTENDEES': return 'Number of attendees must be a whole number of at least 1.';

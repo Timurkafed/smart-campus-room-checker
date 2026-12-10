@@ -14,7 +14,7 @@ export function validateTime(startStr, endStr, now) {
   const end = toDate(endStr);
   if (!start || !end) return 'INVALID_INPUT';
   if (start >= end) return 'END_BEFORE_START';
-  if (start < now) return 'IN_PAST';
+  if (start <= now) return 'IN_PAST'; // AC1: start must be strictly after now
   if ((end - start) / 60000 > MAX_MINUTES) return 'TOO_LONG';
   return null;
 }

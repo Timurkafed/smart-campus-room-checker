@@ -1,0 +1,1 @@
+BASELINE starts-now 10:00-10:30 with now 10:00 -> {"available":true,"reason":"Room 301 is available."}

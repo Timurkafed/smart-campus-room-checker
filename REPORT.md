@@ -12,13 +12,16 @@ date: "AI assistant used: Claude (Anthropic), model Claude Opus 5.5 · December 
 | Starting point | Minimal one-room checker, rebuilt to match the Assignment #03 / Practice #08 contract (AC1–AC6). Git tag `baseline`. |
 | New feature | Catalog of **5 fictional rooms**, filter by **capacity** and **equipment**, room switching (F1–F5) |
 | Refactoring | 1 file (83 lines) → 5 modules: data / availability rules / filtering / messages / UI |
-| Tests | Baseline **6 / 6** passed → final **21 / 21** passed (Vitest 3.2.7, Node 22.23.5) |
-| Test strength | 3 bugs added on purpose → **3 / 3 caught** by the tests |
+| Tests | Baseline **6 / 6** passed → final **24 / 24** passed (Vitest 3.2.7, Node 22.23.5) |
+| Test strength | 5 bugs added on purpose (incl. the 3 official Practice #07 mutants) → **5 / 5 caught** |
+| Defects found and fixed | 2 in the baseline: wrong room name (M1) and "starts exactly now" accepted (§4.5) |
 | AI assistant | Claude Opus 5.5 (claude.ai). Every result below was checked by running code, not by trusting the AI text. |
 
 > **Note about the starting point.** The original Assignment #03 code was not available in this workspace.
 > The task allows to "reconstruct an equivalent minimal version", so the baseline was rebuilt from the acceptance criteria
-> in Practice #08 (AC1–AC6). It already contains the fixes for BUG-A and BUG-B from Practice #08.
+> in Assignment #03 and Practices #06–#08 (AC1–AC6). It already contains the fixes for BUG-A and BUG-B from Practice #08.
+> Assignment #03 used integer minutes after midnight (`0 ≤ start < end ≤ 1440`). This version uses date + time inputs for
+> one day; the time inputs cannot go past 23:59, so the day-end rule is kept by the form itself.
 
 # 1. Task #01 — Codebase analysis
 
@@ -204,46 +207,64 @@ Tools: Vitest 3.2.7, jsdom 26 (simulated browser for UI tests), Node 22.23.5.
 | T19 | **UI / integration** F5 | check Room 301 → error; click Meeting Room 1 → result changes to *Available* without pressing the button | Pass |
 | T20 | **UI** AC2, AC3, AC6 | blocked room message; 121-minute message; red/green style class | Pass |
 | T21 | **UI** AC6 | invalid attendees feedback; "Please choose a room first." | Pass |
+| T22 | AC1 boundary | **starts exactly now** (10:00–10:30, now = 10:00) → `IN_PAST`; 10:01 → available | Pass |
+| T23 | AC4 boundary | **touching before** 10:30–11:00 (booking 11:00–12:00) → available | Pass |
+| T24 | AC4 | **contains** 10:30–12:30, **inside** 11:15–11:45, **identical** 11:00–12:00 → `OVERLAP` | Pass |
 
-**Total: 21 / 21 passed** (T01–T17 unit tests, T18–T21 UI/integration tests).
+**Total: 24 / 24 passed** (20 unit tests, 4 UI/integration tests).
+T22–T24 follow the official Practice #07 boundary plan (cases T02, T08, T10–T12 there).
 
 Real output (end of `evidence/02-final-tests.txt`):
 
 ```
- ✓ tests/ui.test.js > UI behaviour > T21 invalid attendees show feedback; no room chosen shows feedback
+ ✓ tests/filters.test.js > Filter input validation > T17 filtering does not change the catalog
+
  Test Files  3 passed (3)
-      Tests  21 passed (21)
+      Tests  24 passed (24)
 ```
 
 ## 4.3 Are the tests strong enough? (mutation check)
 
-A test suite that always passes proves little. Three realistic bugs were added to the code one at a time,
-the tests were run, and the code was restored (`evidence/03-mutation-check.txt`):
+A test suite that always passes proves little. Small bugs were added to the code one at a time, the tests were run,
+and the code was restored (`evidence/03-mutation-check.txt`). M1–M3 are the official Practice #07 mutation challenge.
 
 | Bug added on purpose | Tests that failed | Caught? |
 |---|---|---|
-| Overlap uses `<=` (old BUG-A: touching = conflict) | T07 | yes |
-| Duration limit 121 instead of 120 | T05, T20 | yes |
-| Capacity uses `>` instead of `>=` | T11, T18 | yes |
-| (code restored) | none — 21 / 21 | — |
+| M1 reject duration `>= 120` instead of `> 120` | T04, T24 | yes |
+| M2 touching endpoints treated as overlap (old BUG-A) | T07, T23 | yes |
+| M3 blocked-room rejection removed | T06, T20 | yes |
+| M4 accept a start that equals "now" | T22 | yes |
+| M5 capacity uses `>` instead of `>=` | T11, T18 | yes |
+| (code restored) | none — 24 / 24 | — |
 
 ## 4.4 A problem found by running the tests
 
 The first run of the UI tests failed: `TypeError: The URL must be of scheme file` at `tests/ui.test.js:9`.
 The suggested way to read `index.html` (`new URL('../index.html', import.meta.url)`) does not work inside jsdom.
-It was replaced with `path.resolve(__dirname, '../index.html')`, then all 21 tests passed.
+It was replaced with `path.resolve(__dirname, '../index.html')`, then all UI tests passed.
 This is an example of why "the AI says it works" is not evidence: only the real run showed the problem.
+
+## 4.5 A defect found by checking against the course test plan
+
+The first final version had **21 / 21 passing tests and still a bug**. When the suite was compared with the official
+Practice #07 boundary plan, case *"540–570 (starts now) → false"* was missing. Assignment #03 says the start must be
+**strictly after** now, but the code used `start < now`, so a request starting exactly at 10:00 was *Available*.
+The same bug is in the baseline (`evidence/05-baseline-starts-now.txt`).
+
+Fix: `start <= now` → `IN_PAST` in `src/core/availability.js`, message *"Start time must be later than the current time."*,
+new test T22, and mutant M4 proves T22 catches it. Lesson: passing tests only prove the cases they contain —
+the expected results must come from the acceptance criteria, not from the AI or the current code.
 
 # 5. Task #05 — Quality evaluation
 
 | Measure | Original (`baseline`) | Final (`a04-final`) | How it was measured |
 |---|---|---|---|
-| Automated tests passed / total | **6 / 6** | **21 / 21** | `npx vitest run` on each version (`evidence/01-baseline-tests.txt`, `evidence/02-final-tests.txt`) |
+| Automated tests passed / total | **6 / 6** | **24 / 24** | `npx vitest run` on each version (`evidence/01-baseline-tests.txt`, `evidence/02-final-tests.txt`) |
 | Requirements covered by tests | AC1–AC5 | AC1–AC6 + F1–F5 (+ 4 UI tests) | mapping table in §4.2 |
 | Duplicated logic locations | **13** in 3 areas | **3** (one per area) → **10 removed** | `grep` on `git show baseline:app.js` vs `src/`: 120-min rule/message 4 → 1 constant; result rendering 4 → 1 `showResult()`; date parsing 5 → 1 `toDate()` |
 | Modules / responsibilities | 1 file (83 lines): data + rules + UI | 5 modules (268 lines): data, rules, filters, messages, UI | `wc -l`, diagram §3.1 |
-| Known defects | M1 wrong room name (reproduced) | none known; M1 removed by design (T10, T19) | `evidence/04-baseline-wrong-room-name.txt` |
-| Test strength | not measured | 3 / 3 injected bugs caught | §4.3 |
+| Known defects | 2: wrong room name (M1) and "starts now" accepted (§4.5) — both reproduced | none known; both fixed (T10, T19, T22) | `evidence/04-…txt`, `evidence/05-…txt` |
+| Test strength | not measured | 5 / 5 injected bugs caught | §4.3 |
 | Browser console errors (demo run) | — | 0 | Playwright run used for screenshots |
 
 **Remaining limitations**
@@ -260,20 +281,21 @@ short repository map, the six acceptance criteria from Practice #08, the new rul
 fictional data, a fixed clock, no database and no full rewrite.
 
 The most useful suggestions were to make the rules pure functions that return reason codes, and to put all user text in
-one module. This fixed the duplicated 120-minute check and the copied rendering code. The analysis also found a real
+one module. The analysis also found a real
 bug: the old function always printed "Room 301" even when it was asked about another room. I checked this myself by
 running the old code with a different room. Two suggestions were not correct for this project. A Strategy pattern with
 policy classes was too heavy, because there is only one booking policy. Also, the first way of loading `index.html` in the
-UI tests did not work in jsdom, and the test run showed the error at once.
+UI tests did not work in jsdom, and the test run showed the error at once. The worst miss: all 21 first tests passed, but
+a request starting exactly "now" was still accepted. I found it only by comparing the tests with the Practice #07 plan.
 
 I personally checked the results by running `npm test` on the old and the new version, by opening the page on desktop
 and mobile size, and by reading the diff before each commit. Tests changed my decisions. Because of the boundary
-tests (120 vs 121 minutes, 6 vs 7 people, touching vs overlapping), I could refactor without fear. When I added three bugs
-on purpose, the tests caught all of them, so I trust them more than before.
+tests (120 vs 121 minutes, 6 vs 7 people, touching vs overlapping), I could refactor without fear. When I added five bugs
+on purpose, the tests caught all of them.
 
 Next, I would add an automatic accessibility check, use explicit time zones, and allow more than one day of bookings.
 
-*(≈ 280 words)*
+*(≈ 290 words)*
 
 # Appendix A — AI evidence
 
@@ -293,7 +315,8 @@ Next, I would add an automatic accessibility check, use explicit time zones, and
 | 4 | "Add 5 fictional rooms and capacity/equipment filtering." | `rooms.js`, `filters.js` | Blocked rooms were hidden from the list | **Modified:** show with label, enforce in rules (§1.4) | T06, T13–T17, screenshot 03 |
 | 5 | "Build the UI: room list, empty state, refresh on room change, one render function." | `src/ui/app.js`, `messages.js`, `index.html` | — | Accepted | T18–T21, screenshots 01–05 |
 | 6 | "Write tests incl. 120/121, touching/overlap, exact/insufficient capacity and one UI test." | `tests/*.test.js` | UI test failed: `ERR_INVALID_URL_SCHEME` | Fixed file path (§4.4) | 21 / 21 pass |
-| 7 | "Check that the tests catch real bugs." | mutation script | — | Accepted | 3 / 3 caught (`evidence/03-…txt`) |
+| 7 | "Check that the tests catch real bugs." | mutation script | — | Accepted | 5 / 5 caught (`evidence/03-…txt`) |
+| 8 | "Compare our tests with the Practice #07 boundary plan T01–T14." | missing cases list | **"starts now" was accepted** — a real defect | Fixed rule + T22–T24 (§4.5) | 24 / 24 pass, mutant M4 caught |
 
 ## A.2 What was verified by a human, not by the AI
 
@@ -312,4 +335,4 @@ Next, I would add an automatic accessibility check, use explicit time zones, and
 | Analysis / refactoring report with diagrams and quality comparison | this report §1, §3, §5; `docs/diagrams/` |
 | AI evidence appendix | Appendix A |
 | ≥ 4 fictional rooms; capacity and equipment filters | §2.1; T11–T15, T18 |
-| ≥ 10 executable tests | 21 tests |
+| ≥ 10 executable tests | 24 tests |

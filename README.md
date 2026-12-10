@@ -30,7 +30,7 @@ npm start            # = python3 -m http.server 8080
 ## Run the tests
 
 ```bash
-npm test             # = vitest run  (21 tests)
+npm test             # = vitest run  (24 tests)
 npx vitest run --reporter=verbose   # one line per test
 ```
 

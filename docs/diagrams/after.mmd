@@ -1,0 +1,24 @@
+flowchart TB
+  H["index.html + styles.css"] --> MAIN["main.js<br/>browser entry: init()"]
+  MAIN --> APP
+  subgraph UI["UI layer — src/ui"]
+    APP["app.js<br/>read inputs · room cards · empty state<br/>refresh() on room / time change · showResult()"]
+    MSG["messages.js<br/>reason code → text"]
+    FMT["format.js<br/>hhmm · clock label · day label"]
+  end
+  subgraph CORE["Rules — src/core (pure, no DOM)"]
+    AV["availability.js<br/>toDate (strict) · validateTime · overlaps<br/>checkAvailability · MAX_MINUTES = 120"]
+    FI["filters.js<br/>validateFilter · filterRooms"]
+  end
+  subgraph DATA["Data — src/data"]
+    RO["rooms.js<br/>5 rooms (deep-frozen) · NOW · EQUIPMENT"]
+  end
+  APP --> FI
+  APP --> AV
+  APP --> MSG
+  APP --> FMT
+  MSG --> FMT
+  APP --> RO
+  T["tests/ — 35 tests (Vitest + jsdom)"] -.-> AV
+  T -.-> FI
+  T -.-> APP

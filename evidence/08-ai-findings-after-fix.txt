@@ -1,0 +1,44 @@
+
+ RUN  v3.2.7 /home/claude/a04
+
+ ✓ tests/ui.test.js > UI behaviour > T18 filtering shows only matching rooms, and an empty state when nothing matches (F1, F2, F4) 50ms
+ ✓ tests/ui.test.js > UI behaviour > T19 end-to-end check, then switching room refreshes the result (F5) 28ms
+ ✓ tests/ui.test.js > UI behaviour > T20 blocked room shows Unavailable; 121 minutes shows the length message (AC2, AC3, AC6) 18ms
+ ✓ tests/ui.test.js > UI behaviour > T21 invalid attendees show feedback; no room chosen shows feedback 19ms
+ ✓ tests/ui.test.js > One clock (AI suggestion accepted) > T25 header clock and default date are built from the injected "now", not hard-coded 14ms
+ ✓ tests/ui.test.js > UI checks added after AI review (docs/ai/03, docs/ai/04) > T31 each validation message reaches the page 21ms
+ ✓ tests/ui.test.js > UI checks added after AI review (docs/ai/03, docs/ai/04) > T32 switching from an available room to a blocked room turns the result red 12ms
+ ✓ tests/ui.test.js > UI checks added after AI review (docs/ai/03, docs/ai/04) > T33 when the filter hides the selected room, the old result is cleared 18ms
+ ✓ tests/ui.test.js > UI checks added after AI review (docs/ai/03, docs/ai/04) > T34 editing the time after a check updates the result (no stale "Available") 11ms
+ ✓ tests/ui.test.js > UI checks added after AI review (docs/ai/03, docs/ai/04) > T35 room details list only the bookings on the selected date 5ms
+ ✓ tests/availability.test.js > AC1 — valid time > T01 rejects start >= end 2ms
+ ✓ tests/availability.test.js > AC1 — valid time > T02 rejects a request in the past 0ms
+ ✓ tests/availability.test.js > AC1 — valid time > T03 rejects empty / malformed input 0ms
+ ✓ tests/availability.test.js > AC1 — valid time > T22 a request that starts exactly now is rejected (start must be strictly after now) 0ms
+ ✓ tests/availability.test.js > AC2 — 120-minute maximum (boundary) > T04 exactly 120 minutes is accepted 0ms
+ ✓ tests/availability.test.js > AC2 — 120-minute maximum (boundary) > T05 121 minutes is rejected 0ms
+ ✓ tests/availability.test.js > AC3 / F3 — blocked room > T06 a blocked room is never reported as available, even with no bookings 1ms
+ ✓ tests/availability.test.js > AC4 — overlap rules (boundary) > T07 touching an existing booking at the end point is allowed 0ms
+ ✓ tests/availability.test.js > AC4 — overlap rules (boundary) > T08 overlapping by one minute is rejected and names the conflict 0ms
+ ✓ tests/availability.test.js > AC4 — overlap rules (boundary) > T23 touching BEFORE a booking is allowed (10:30–11:00 before 11:00–12:00) 0ms
+ ✓ tests/availability.test.js > AC4 — overlap rules (boundary) > T24 containing, inside and identical intervals are all overlaps 0ms
+ ✓ tests/availability.test.js > AC5 — booking data is immutable > T09 checks do not change any room data, and the catalog is frozen 0ms
+ ✓ tests/availability.test.js > Chosen room data is used (F5 at rule level) > T10 the same time gives different results for different rooms 0ms
+ ✓ tests/availability.test.js > Added after AI review (docs/ai/03, docs/ai/04) > T26 overlap with the SECOND booking is found (15:00–16:00 vs 14:00–15:30) 0ms
+ ✓ tests/availability.test.js > Added after AI review (docs/ai/03, docs/ai/04) > T27 the date matters, not only the clock time 0ms
+ ✓ tests/availability.test.js > Added after AI review (docs/ai/03, docs/ai/04) > T28 an unfrozen copy of a room is not changed by two checks 0ms
+ ✓ tests/availability.test.js > Added after AI review (docs/ai/03, docs/ai/04) > T29 broken booking data fails safe: never "available" 0ms
+ ✓ tests/availability.test.js > Added after AI review (docs/ai/03, docs/ai/04) > T30 impossible calendar dates are rejected, not shifted (30 Feb) 0ms
+ ✓ tests/filters.test.js > F1 — capacity (boundary) > T11 exact capacity matches (6 attendees -> Study Room 105 with 6 seats is included) 1ms
+ ✓ tests/filters.test.js > F1 — capacity (boundary) > T12 one person too many does not match (7 attendees -> Study Room 105 excluded) 0ms
+ ✓ tests/filters.test.js > F2 — equipment (ALL items required) > T13 room must have every selected item 0ms
+ ✓ tests/filters.test.js > F2 — equipment (ALL items required) > T14 no equipment selected -> only capacity is used 0ms
+ ✓ tests/filters.test.js > F4 — no match > T15 impossible requirements return an empty list 0ms
+ ✓ tests/filters.test.js > Filter input validation > T16 attendees must be a whole number >= 1 0ms
+ ✓ tests/filters.test.js > Filter input validation > T17 filtering does not change the catalog 0ms
+
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+   Start at  21:21:16
+   Duration  1.16s (transform 80ms, setup 0ms, collect 109ms, tests 209ms, environment 327ms, prepare 145ms)
+

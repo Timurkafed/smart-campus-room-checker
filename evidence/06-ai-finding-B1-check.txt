@@ -1,0 +1,19 @@
+Check of AI finding B1 ("import '../app.js' points to a file that does not exist")
+Real repository layout at tag 'baseline':
+  .gitignore
+  app.js
+  evidence/01-baseline-tests.txt
+  index.html
+  package-lock.json
+  package.json
+  tests/baseline.test.js
+
+tests/baseline.test.js line 3:
+import { checkAvailability } from '../app.js';
+
+$ npx vitest run   (at tag baseline)
+ ✓ tests/baseline.test.js (6 tests) 3ms
+      Tests  6 passed (6)
+
+Result: '../app.js' from tests/ resolves to ./app.js, which exists. B1 = UNSUPPORTED.
+Cause: the files were copied into ONE flat folder for the AI, so the AI saw a different layout.

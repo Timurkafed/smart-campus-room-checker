@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KBTU Smart Campus — Room Availability</title>
+  <link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+  <header class="glass topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">SC</span>
+      <div>
+        <p class="brand-name">KBTU Smart Campus</p>
+        <p class="brand-sub">Room availability checker · student project</p>
+      </div>
+    </div>
+    <span class="clock" id="clock" title="Fixed demo time"></span>
+  </header>
+
+  <main>
+    <section class="glass panel" id="filters" aria-labelledby="h-req">
+      <h2 id="h-req"><span class="step">1</span> Your requirements</h2>
+      <label class="field">Number of attendees
+        <input id="attendees" type="number" min="1" step="1" value="1" inputmode="numeric">
+      </label>
+      <p class="hint">Equipment you need</p>
+      <div id="equipment" class="pills" role="group" aria-label="Equipment you need"></div>
+    </section>
+
+    <section class="glass panel" aria-labelledby="h-room">
+      <h2 id="h-room"><span class="step">2</span> Choose a room</h2>
+      <p id="room-count" class="hint" aria-live="polite"></p>
+      <div id="rooms" class="rooms"></div>
+      <div id="room-details" class="details"></div>
+    </section>
+
+    <form id="form" class="glass panel" aria-labelledby="h-time">
+      <h2 id="h-time"><span class="step">3</span> Choose a time</h2>
+      <div class="row">
+        <label class="field">Date <input id="date" type="date"></label>
+        <label class="field">Start <input id="start" type="time"></label>
+        <label class="field">End <input id="end" type="time"></label>
+      </div>
+      <button type="submit" class="btn">Check availability</button>
+    </form>
+
+    <div id="result" class="result" aria-live="polite"></div>
+  </main>
+
+  <footer class="foot">All rooms and bookings are fictional. Student project for Software Engineering, KBTU.</footer>
+  <script type="module" src="src/ui/main.js"></script>
+</body>
+</html>

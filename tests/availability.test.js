@@ -77,3 +77,31 @@ describe('Chosen room data is used (F5 at rule level)', () => {
     expect(check('MR1', '11:00', '12:00').available).toBe(true);
   });
 });
+
+describe('Added after AI review (docs/ai/03, docs/ai/04)', () => {
+  it('T26 overlap with the SECOND booking is found (15:00–16:00 vs 14:00–15:30)', () => {
+    expect(check('R301', '15:00', '16:00')).toEqual({
+      available: false, reasonCode: 'OVERLAP', conflict: { start: D + '14:00', end: D + '15:30' },
+    });
+  });
+  it('T27 the date matters, not only the clock time', () => {
+    const r = room('MR1');
+    expect(checkAvailability(r, '2026-11-01T16:00', '2026-11-01T17:00', NOW).reasonCode).toBe('IN_PAST'); // yesterday
+    expect(checkAvailability(r, '2026-11-03T09:00', '2026-11-03T10:00', NOW).reasonCode).toBe('AVAILABLE'); // tomorrow
+    expect(checkAvailability(r, D + '09:30', D + '10:30', NOW).reasonCode).toBe('IN_PAST'); // starts before now
+  });
+  it('T28 an unfrozen copy of a room is not changed by two checks', () => {
+    const copy = structuredClone(room('R301'));
+    const before = JSON.stringify(copy);
+    checkAvailability(copy, D + '16:00', D + '17:00', NOW);
+    expect(checkAvailability(copy, D + '16:00', D + '17:00', NOW).available).toBe(true);
+    expect(JSON.stringify(copy)).toBe(before);
+  });
+  it('T29 broken booking data fails safe: never "available"', () => {
+    const broken = { id: 'X', name: 'Broken room', blocked: false, bookings: [{ start: D + '11:00', end: 'oops' }] };
+    expect(checkAvailability(broken, D + '11:00', D + '12:00', NOW)).toEqual({ available: false, reasonCode: 'BAD_BOOKING_DATA' });
+  });
+  it('T30 impossible calendar dates are rejected, not shifted (30 Feb)', () => {
+    expect(checkAvailability(room('MR1'), '2027-02-30T10:00', '2027-02-30T11:00', NOW).reasonCode).toBe('INVALID_INPUT');
+  });
+});

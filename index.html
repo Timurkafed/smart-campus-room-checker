@@ -27,12 +27,13 @@
         <input id="attendees" type="number" min="1" step="1" value="1" inputmode="numeric">
       </label>
       <p class="hint">Equipment you need</p>
-      <div id="equipment" class="pills" aria-label="Required equipment"></div>
+      <div id="equipment" class="pills" role="group" aria-label="Equipment you need"></div>
     </section>
 
     <section class="glass panel" aria-labelledby="h-room">
       <h2 id="h-room"><span class="step">2</span> Choose a room</h2>
-      <div id="rooms" class="rooms" aria-live="polite"></div>
+      <p id="room-count" class="hint" aria-live="polite"></p>
+      <div id="rooms" class="rooms"></div>
       <div id="room-details" class="details"></div>
     </section>
 
@@ -50,6 +51,6 @@
   </main>
 
   <footer class="foot">All rooms and bookings are fictional. Max booking length: 120 minutes.</footer>
-  <script type="module" src="src/ui/app.js"></script>
+  <script type="module" src="src/ui/main.js"></script>
 </body>
 </html>

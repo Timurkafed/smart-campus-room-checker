@@ -4,8 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-globalThis.__TEST__ = true; // stop app.js from auto-starting; the test calls init() itself
-const { init } = await import('../src/ui/app.js');
+import { init } from '../src/ui/app.js'; // app.js has no side effects; main.js starts it in the browser
 
 const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
 const body = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
@@ -83,5 +82,53 @@ describe('One clock (AI suggestion accepted)', () => {
     init(document, ROOMS, new Date('2026-12-01T09:30:00'));
     expect($('#clock').textContent).toBe('Tue, 1 Dec 2026 · 09:30');
     expect($('#date').value).toBe('2026-12-01');
+  });
+});
+
+describe('UI checks added after AI review (docs/ai/03, docs/ai/04)', () => {
+  const pick = (id) => tick(`input[name="room"][value="${id}"]`);
+  it('T31 each validation message reaches the page', () => {
+    pick('MR1');
+    setValue('#start', '13:00'); setValue('#end', '12:00'); submit();
+    expect($('#result').textContent).toBe('End time must be after start time.');
+    setValue('#start', '09:00'); setValue('#end', '09:30'); submit();
+    expect($('#result').textContent).toBe('Start time must be later than the current time.');
+    setValue('#start', '16:00'); setValue('#end', ''); submit();
+    expect($('#result').textContent).toBe('Please fill in a valid date, start and end time.');
+    expect($('#result').className).toBe('result error');
+  });
+  it('T32 switching from an available room to a blocked room turns the result red', () => {
+    setValue('#start', '16:00'); setValue('#end', '17:00');
+    pick('MR1');
+    expect($('#result').className).toBe('result ok');
+    pick('AUD');
+    expect($('#result').className).toBe('result error');
+    expect($('#result').textContent).toContain('Main Auditorium is blocked');
+  });
+  it('T33 when the filter hides the selected room, the old result is cleared', () => {
+    setValue('#start', '16:00'); setValue('#end', '17:00');
+    pick('MR1');
+    setValue('#attendees', '11');
+    expect(roomIds()).toEqual(['R301', 'LAB2', 'AUD']);
+    expect(document.querySelector('input[name="room"]:checked')).toBeNull();
+    expect($('#result').textContent).toBe('');
+    setValue('#attendees', '200');
+    expect($('#rooms').textContent).toContain('No rooms match');
+    expect($('#result').textContent).toBe('');
+  });
+  it('T34 editing the time after a check updates the result (no stale "Available")', () => {
+    pick('R301');
+    setValue('#start', '12:00'); setValue('#end', '13:00'); submit();
+    expect($('#result').className).toBe('result ok');
+    setValue('#start', '11:00'); setValue('#end', '12:00');
+    expect($('#result').className).toBe('result error');
+    expect($('#result').textContent).toContain('overlaps an existing booking 11:00–12:00');
+  });
+  it('T35 room details list only the bookings on the selected date', () => {
+    pick('R301');
+    expect($('#room-details').textContent).toContain('11:00 – 12:00');
+    setValue('#date', '2026-11-03');
+    expect($('#room-details').textContent).not.toContain('11:00 – 12:00');
+    expect($('#room-details').textContent).toContain('No bookings on this day');
   });
 });

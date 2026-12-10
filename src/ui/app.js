@@ -3,7 +3,7 @@ import { ROOMS, NOW, EQUIPMENT } from '../data/rooms.js';
 import { checkAvailability } from '../core/availability.js';
 import { filterRooms, validateFilter } from '../core/filters.js';
 import { messageFor } from './messages.js';
-import { hhmm, isoDate, clockLabel } from './format.js';
+import { hhmm, isoDate, clockLabel, dayLabel } from './format.js';
 
 const $ = (id, doc) => doc.getElementById(id);
 
@@ -37,32 +37,24 @@ function hasTime(doc) {
   return ['date', 'start', 'end'].every((id) => $(id, doc).value !== '');
 }
 
-function renderRoomDetails(doc, room) {
-  const box = $('room-details', doc);
-  if (!room) { box.innerHTML = ''; return; }
-  box.innerHTML = '';
-  const h = doc.createElement('h3');
-  h.textContent = `${room.name} — existing bookings`;
-  const ul = doc.createElement('ul');
-  room.bookings.forEach((b) => {
-    const li = doc.createElement('li');
-    li.textContent = `${hhmm(b.start)} – ${hhmm(b.end)}`;
-    ul.appendChild(li);
-  });
-  if (room.bookings.length === 0) {
-    const li = doc.createElement('li');
-    li.textContent = 'No bookings today';
-    ul.appendChild(li);
-  }
-  box.append(h, ul);
-}
-
 const el = (doc, tag, className, text) => {
   const node = doc.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 };
+
+/** Bookings of the chosen room on the selected date only (AI review 03, finding 3). */
+function renderRoomDetails(doc, room) {
+  const box = $('room-details', doc);
+  if (!room) { box.replaceChildren(); return; }
+  const date = $('date', doc).value;
+  const sameDay = room.bookings.filter((b) => b.start.startsWith(`${date}T`));
+  const ul = el(doc, 'ul');
+  sameDay.forEach((b) => ul.append(el(doc, 'li', '', `${hhmm(b.start)} – ${hhmm(b.end)}`)));
+  if (sameDay.length === 0) ul.append(el(doc, 'li', '', 'No bookings on this day'));
+  box.replaceChildren(el(doc, 'h3', '', `${room.name} — bookings on ${date ? dayLabel(date) : 'this day'}`), ul);
+}
 
 /** One selectable room card: name, equipment chips, seats, BLOCKED badge. */
 function roomCard(doc, room, checked) {
@@ -86,6 +78,13 @@ function roomCard(doc, room, checked) {
   return label;
 }
 
+/** Re-check when a room and a full time are chosen; otherwise remove the old result. */
+function refresh(doc, rooms, now) {
+  const room = selectedRoom(doc, rooms);
+  renderRoomDetails(doc, room);
+  if (room && hasTime(doc)) runCheck(doc, rooms, now); else clearResult(doc);
+}
+
 export function runCheck(doc, rooms = ROOMS, now = NOW) {
   const room = selectedRoom(doc, rooms);
   if (!room) return showResult(doc, 'error', messageFor({ reasonCode: 'NO_ROOM' }));
@@ -99,22 +98,26 @@ export function renderRooms(doc, rooms = ROOMS, now = NOW) {
   const filter = readFilter(doc);
   const filterError = validateFilter(filter);
   const previous = selectedRoom(doc, rooms)?.id;
-  list.innerHTML = '';
+  const count = $('room-count', doc);
   renderRoomDetails(doc, undefined);
 
+  // No innerHTML anywhere: every text goes in through textContent (AI review 03, finding 4).
   if (filterError) {
-    list.innerHTML = `<p class="empty">${messageFor({ reasonCode: filterError })}</p>`;
+    list.replaceChildren(el(doc, 'p', 'empty', messageFor({ reasonCode: filterError })));
+    count.textContent = '';
     clearResult(doc);
     return [];
   }
   const matches = filterRooms(rooms, filter);
+  // Short announcement for screen readers instead of re-reading the whole list (finding 6).
+  count.textContent = `${matches.length} of ${rooms.length} rooms match`;
   if (matches.length === 0) {
     // F4: clear empty state
-    list.innerHTML = '<p class="empty">No rooms match your requirements. Try fewer attendees or less equipment.</p>';
+    list.replaceChildren(el(doc, 'p', 'empty', 'No rooms match your requirements. Try fewer attendees or less equipment.'));
     clearResult(doc);
     return matches;
   }
-  matches.forEach((room) => list.appendChild(roomCard(doc, room, room.id === previous)));
+  list.replaceChildren(...matches.map((room) => roomCard(doc, room, room.id === previous)));
   // If the previously chosen room is filtered out, the old result no longer applies.
   if (!matches.some((r) => r.id === previous)) clearResult(doc);
   renderRoomDetails(doc, selectedRoom(doc, rooms));
@@ -138,10 +141,9 @@ export function init(doc = document, rooms = ROOMS, now = NOW) {
 
   $('filters', doc).addEventListener('input', () => renderRooms(doc, rooms, now));
   // F5: changing the selected room refreshes the result.
-  $('rooms', doc).addEventListener('change', () => {
-    renderRoomDetails(doc, selectedRoom(doc, rooms));
-    if (hasTime(doc)) runCheck(doc, rooms, now); else clearResult(doc);
-  });
+  $('rooms', doc).addEventListener('change', () => refresh(doc, rooms, now));
+  // Editing date/start/end also refreshes, so an old "Available" never stays on screen (finding 1).
+  $('form', doc).addEventListener('input', () => refresh(doc, rooms, now));
   $('form', doc).addEventListener('submit', (e) => {
     e.preventDefault();
     runCheck(doc, rooms, now);
@@ -149,4 +151,3 @@ export function init(doc = document, rooms = ROOMS, now = NOW) {
   renderRooms(doc, rooms, now);
 }
 
-if (typeof document !== 'undefined' && document.getElementById('form') && !globalThis.__TEST__) init();

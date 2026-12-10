@@ -13,6 +13,7 @@ export function messageFor(result, room) {
     case 'INVALID_INPUT': return 'Please fill in a valid date, start and end time.';
     case 'INVALID_ATTENDEES': return 'Number of attendees must be a whole number of at least 1.';
     case 'NO_ROOM': return 'Please choose a room first.';
+    case 'BAD_BOOKING_DATA': return `Unavailable — booking data for ${room.name} could not be read. Please contact the administrator.`;
     default: return 'Something went wrong. Please try again.';
   }
 }

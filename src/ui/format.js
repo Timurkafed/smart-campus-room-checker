@@ -8,8 +8,12 @@ export const hhmm = (iso) => iso.slice(11, 16);
 /** Date -> "2026-11-02" (local time), for the date input default. */
 export const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-/** Date -> "Mon, 2 Nov 2026 · 10:00" for the header clock. */
-export function clockLabel(d) {
-  const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  return `${day.replace(/^(\w+)/, '$1,').replace(',,', ',')} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Date -> "Mon, 2 Nov 2026 · 10:00" for the header clock (fixed names, no browser locale tricks). */
+export const clockLabel = (d) =>
+  `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/** "2026-11-03" -> "3 Nov" */
+export const dayLabel = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;

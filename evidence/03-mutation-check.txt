@@ -1,0 +1,15 @@
+MUTATION 1: overlap uses <= instead of < (touching endpoints become conflicts — the old BUG-A)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Tests  1 failed | 20 passed (21)
+FAIL  tests/availability.test.js > AC4 — overlap rules (boundary) > T07 
+MUTATION 2: duration check > 120 changed to > 121
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Tests  2 failed | 19 passed (21)
+FAIL  tests/availability.test.js > AC2 — 120-minute maximum (boundary) > T05 FAIL  tests/ui.test.js > UI behaviour > T20 
+MUTATION 3: capacity filter uses > instead of >=
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Tests  2 failed | 19 passed (21)
+FAIL  tests/filters.test.js > F1 — capacity (boundary) > T11 FAIL  tests/ui.test.js > UI behaviour > T18 
+RESTORED:
+Tests  21 passed (21)
+

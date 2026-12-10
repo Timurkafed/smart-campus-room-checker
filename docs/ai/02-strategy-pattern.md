@@ -1,4 +1,4 @@
-# AI exchange 02 — Should I use the Strategy pattern? (Task #01 / #03)
+# AI exchange 02 - Should I use the Strategy pattern? (Task #01 / #03)
 
 - **Tool / model:** Claude (Anthropic), Claude Opus 5.5, separate assistant session, read-only file access
 - **Date:** 10 December 2026

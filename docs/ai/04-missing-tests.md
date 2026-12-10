@@ -1,4 +1,4 @@
-# AI exchange 04 — Missing test cases (Task #04)
+# AI exchange 04 - Missing test cases (Task #04)
 
 - **Tool / model:** Claude (Anthropic), Claude Opus 5.5, separate assistant session, read-only file access
 - **Date:** 10 December 2026

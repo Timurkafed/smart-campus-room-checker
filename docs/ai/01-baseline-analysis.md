@@ -1,4 +1,4 @@
-# AI exchange 01 — Codebase analysis of the baseline (Task #01)
+# AI exchange 01 - Codebase analysis of the baseline (Task #01)
 
 - **Tool / model:** Claude (Anthropic), Claude Opus 5.5, run as a separate assistant session with read-only file access
 - **Date:** 10 December 2026

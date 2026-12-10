@@ -1,4 +1,4 @@
-# AI exchange 03 — Read-only code review of the final version (Task #01 / #05)
+# AI exchange 03 - Read-only code review of the final version (Task #01 / #05)
 
 - **Tool / model:** Claude (Anthropic), Claude Opus 5.5, separate assistant session; allowed to read files and run the tests, not allowed to edit
 - **Date:** 10 December 2026

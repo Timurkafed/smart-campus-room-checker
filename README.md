@@ -1,6 +1,6 @@
-# KBTU Smart Campus — Room Availability Checker (Assignment #04)
+# KBTU Smart Campus - Room Availability Checker (Assignment #04)
 
-Software Engineering · Assignment #04 · Fedorov Timur · Practice group Tue 09–12
+Software Engineering, Assignment #04, Fedorov Timur, Practice group Tue 09-12
 
 A small web page. A student says how many people will come and which equipment they need,
 picks a room from the matching list and checks if a time is free.
@@ -42,10 +42,10 @@ src/ui/main.js             browser entry point: calls init()
 src/ui/app.js              DOM: inputs, room cards, empty state, result, refresh on room/time change
 src/ui/messages.js         reason code -> user text (the only place with UI wording)
 src/ui/format.js           time / date display helpers
-src/core/availability.js   AC1–AC5 rules: strict date parsing, time checks, overlap, blocked room (pure)
-src/core/filters.js        F1–F2: capacity and equipment filter (pure)
+src/core/availability.js   AC1-AC5 rules: strict date parsing, time checks, overlap, blocked room (pure)
+src/core/filters.js        F1-F2: capacity and equipment filter (pure)
 src/data/rooms.js          5 fictional rooms (deep-frozen), fixed clock NOW, equipment list
-tests/                     availability (18), filters (7), ui (10) — Vitest + jsdom
+tests/                     availability (18), filters (7), ui (10) - Vitest + jsdom
 evidence/                  real test output, mutation check, screenshots
 docs/diagrams/             before/after module diagrams (Mermaid source + PNG)
 docs/ai/                   4 AI exchanges: exact prompts and full answers
@@ -63,8 +63,8 @@ REPORT.md                  the report (also as PDF)
 
 ## Rules
 
-Kept from before: AC1 start < end, start strictly after now · AC2 max 120 minutes · AC3 blocked room unavailable ·
-AC4 overlap rejected, touching endpoints allowed · AC5 booking data never changes · AC6 clear feedback on desktop and mobile.
+Kept from before: AC1 start < end, start strictly after now, AC2 max 120 minutes, AC3 blocked room unavailable ,
+AC4 overlap rejected, touching endpoints allowed, AC5 booking data never changes, AC6 clear feedback on desktop and mobile.
 
-New: F1 capacity ≥ attendees · F2 room has ALL chosen equipment · F3 blocked room never available ·
-F4 clear message when no room matches · F5 changing the room refreshes the result.
+New: F1 capacity >= attendees, F2 room has ALL chosen equipment, F3 blocked room never available ,
+F4 clear message when no room matches, F5 changing the room refreshes the result.

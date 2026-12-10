@@ -1,7 +1,6 @@
 // The only place that turns reason codes into user-facing text.
 import { MAX_MINUTES } from '../core/availability.js';
-
-const hhmm = (iso) => iso.slice(11, 16);
+import { hhmm } from './format.js';
 
 export function messageFor(result, room) {
   switch (result.reasonCode) {

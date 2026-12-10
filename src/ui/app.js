@@ -3,9 +3,9 @@ import { ROOMS, NOW, EQUIPMENT } from '../data/rooms.js';
 import { checkAvailability } from '../core/availability.js';
 import { filterRooms, validateFilter } from '../core/filters.js';
 import { messageFor } from './messages.js';
+import { hhmm, isoDate, clockLabel } from './format.js';
 
 const $ = (id, doc) => doc.getElementById(id);
-const hhmm = (iso) => iso.slice(11, 16);
 
 /** One shared render function for every result (replaces 4 duplicated branches in the baseline). */
 function showResult(doc, kind, text) {
@@ -57,6 +57,35 @@ function renderRoomDetails(doc, room) {
   box.append(h, ul);
 }
 
+const el = (doc, tag, className, text) => {
+  const node = doc.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+/** One selectable room card: name, equipment chips, seats, BLOCKED badge. */
+function roomCard(doc, room, checked) {
+  const label = el(doc, 'label', room.blocked ? 'room blocked' : 'room');
+  const input = el(doc, 'input');
+  input.type = 'radio';
+  input.name = 'room';
+  input.value = room.id;
+  input.checked = checked;
+  input.setAttribute('aria-label', `${room.name}, ${room.capacity} seats${room.blocked ? ', blocked' : ''}`);
+
+  const card = el(doc, 'span', 'card');
+  const left = el(doc, 'span');
+  left.append(el(doc, 'span', 'room-name', room.name));
+  const meta = el(doc, 'span', 'room-meta');
+  room.equipment.forEach((item) => meta.append(el(doc, 'span', 'chip', item)));
+  left.append(meta);
+  const right = room.blocked ? el(doc, 'span', 'badge-blocked', 'BLOCKED') : el(doc, 'span', 'seats', `${room.capacity} seats`);
+  card.append(left, right);
+  label.append(input, card);
+  return label;
+}
+
 export function runCheck(doc, rooms = ROOMS, now = NOW) {
   const room = selectedRoom(doc, rooms);
   if (!room) return showResult(doc, 'error', messageFor({ reasonCode: 'NO_ROOM' }));
@@ -85,19 +114,7 @@ export function renderRooms(doc, rooms = ROOMS, now = NOW) {
     clearResult(doc);
     return matches;
   }
-  matches.forEach((room) => {
-    const label = doc.createElement('label');
-    label.className = 'room';
-    const input = doc.createElement('input');
-    input.type = 'radio';
-    input.name = 'room';
-    input.value = room.id;
-    if (room.id === previous) input.checked = true;
-    const text = doc.createElement('span');
-    text.textContent = `${room.name} · ${room.capacity} seats · ${room.equipment.join(', ')}${room.blocked ? ' · BLOCKED' : ''}`;
-    label.append(input, text);
-    list.appendChild(label);
-  });
+  matches.forEach((room) => list.appendChild(roomCard(doc, room, room.id === previous)));
   // If the previously chosen room is filtered out, the old result no longer applies.
   if (!matches.some((r) => r.id === previous)) clearResult(doc);
   renderRoomDetails(doc, selectedRoom(doc, rooms));
@@ -105,11 +122,17 @@ export function renderRooms(doc, rooms = ROOMS, now = NOW) {
 }
 
 export function init(doc = document, rooms = ROOMS, now = NOW) {
+  // One clock: header text and default date both come from NOW (no hard-coded copies in index.html).
+  $('clock', doc).textContent = clockLabel(now);
+  if (!$('date', doc).value) $('date', doc).value = isoDate(now);
   const boxes = $('equipment', doc);
   EQUIPMENT.forEach((item) => {
-    const label = doc.createElement('label');
-    label.className = 'check';
-    label.innerHTML = `<input type="checkbox" name="equipment" value="${item}"> ${item}`;
+    const label = el(doc, 'label', 'pill');
+    const input = el(doc, 'input');
+    input.type = 'checkbox';
+    input.name = 'equipment';
+    input.value = item;
+    label.append(input, el(doc, 'span', '', item));
     boxes.appendChild(label);
   });
 

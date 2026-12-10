@@ -75,3 +75,13 @@ describe('UI behaviour', () => {
     expect($('#result').textContent).toBe('Please choose a room first.');
   });
 });
+
+describe('One clock (AI suggestion accepted)', () => {
+  it('T25 header clock and default date are built from the injected "now", not hard-coded', async () => {
+    const { ROOMS } = await import('../src/data/rooms.js');
+    document.body.innerHTML = body;
+    init(document, ROOMS, new Date('2026-12-01T09:30:00'));
+    expect($('#clock').textContent).toBe('Tue, 1 Dec 2026 · 09:30');
+    expect($('#date').value).toBe('2026-12-01');
+  });
+});
